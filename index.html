@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClinicalBridge — Workflow Intelligence Mapper</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #f8f9fc;
+  --white: #ffffff;
+  --ink: #0f1623;
+  --ink2: #1e2d42;
+  --ink3: #374f6b;
+  --muted: #8496ac;
+  --faint: #e8edf5;
+  --faint2: #f0f4f9;
+  --border: #dde3ed;
+  --blue: #2563eb;
+  --blue-l: #eff4ff;
+  --blue-b: #bfcffb;
+  --green: #059669;
+  --green-l: #ecfdf5;
+  --green-b: #a7f3d0;
+  --amber: #d97706;
+  --amber-l: #fffbeb;
+  --amber-b: #fde68a;
+  --red: #dc2626;
+  --red-l: #fef2f2;
+  --red-b: #fecaca;
+  --purple: #7c3aed;
+  --purple-l: #f5f3ff;
+  --sans: 'Plus Jakarta Sans', sans-serif;
+  --mono: 'Fira Code', monospace;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+  --r: 12px;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── TOP NAV ── */
+.nav {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-logo {
+  width: 34px;
+  height: 34px;
+  background: var(--blue);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.nav-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.3px;
+}
+
+.nav-name span { color: var(--blue); }
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+
+.badge-blue { background: var(--blue-l); color: var(--blue); border: 1px solid var(--blue-b); }
+.badge-green { background: var(--green-l); color: var(--green); border: 1px solid var(--green-b); }
+.badge-amber { background: var(--amber-l); color: var(--amber); border: 1px solid var(--amber-b); }
+.badge-red { background: var(--red-l); color: var(--red); border: 1px solid var(--red-b); }
+.badge-purple { background: var(--purple-l); color: var(--purple); border: 1px solid #ddd6fe; }
+
+.live-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  display: inline-block;
+}
+.live-dot.pulse { animation: ldpulse 1.5s infinite; }
+@keyframes ldpulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(5,150,105,0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(5,150,105,0); }
+}
+
+.nav-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* ── LAYOUT ── */
+.page { max-width: 1380px; margin: 0 auto; padding: 28px 28px 80px; }
+
+/* ── HERO STATS ── */
+.hero {
+  background: linear-gradient(135deg, #0f1623 0%, #1e3a5f 100%);
+  border-radius: var(--r);
+  padding: 32px 36px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  overflow: hidden;
+  position: relative;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(37,99,235,0.15);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: 30%;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  background: rgba(5,150,105,0.08);
+}
+
+.hero-text { position: relative; z-index: 1; }
+
+.hero-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+
+.hero-title span { color: #60a5fa; }
+
+.hero-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.6;
+  max-width: 420px;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 32px;
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.hstat {
+  text-align: center;
+}
+
+.hstat-n {
+  font-size: 32px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hstat-l {
+  font-size: 11px;
+  color: rgba(255,255,255,0.45);
+  font-weight: 500;
+  margin-top: 4px;
+  letter-spacing: 0.3px;
+}
+
+/* ── MAIN GRID ── */
+.grid {
+  display: grid;
+  grid-template-columns: 460px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.col { display: flex; flex-direction: column; gap: 16px; }
+
+/* ── CARD ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.card-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--faint2);
+}
+
+.card-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink2);
+  letter-spacing: 0.2px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.card-icon {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.ci-blue { background: var(--blue-l); }
+.ci-green { background: var(--green-l); }
+.ci-amber { background: var(--amber-l); }
+.ci-purple { background: var(--purple-l); }
+.ci-red { background: var(--red-l); }
+
+.card-actions { display: flex; gap: 6px; align-items: center; }
+
+.card-body { padding: 18px; }
+.card-body-np { padding: 0; }
+
+/* ── MIC SECTION ── */
+.mic-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 18px 18px;
+  gap: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mic-btn {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--white);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  font-size: 28px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.mic-btn:hover {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px var(--blue-l);
+  transform: scale(1.04);
+}
+
+.mic-btn.rec {
+  border-color: var(--red);
+  background: var(--red-l);
+  animation: recpulse 1.4s infinite;
+}
+
+@keyframes recpulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.3); }
+  50% { box-shadow: 0 0 0 14px rgba(220,38,38,0); }
+}
+
+.mic-meta { text-align: center; }
+.mic-label { font-size: 13px; font-weight: 600; color: var(--ink); }
+.mic-label.active { color: var(--red); }
+.mic-timer { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 32px;
+}
+
+.wb {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--blue);
+  opacity: 0.2;
+  transition: height 0.1s ease;
+}
+
+/* ── TEXTAREA ── */
+.transcript-wrap { padding: 14px 18px; }
+
+.transcript {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--faint2);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.75;
+  padding: 12px 14px;
+  min-height: 170px;
+  max-height: 250px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.transcript:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  background: var(--white);
+}
+
+.transcript::placeholder { color: var(--muted); font-style: italic; }
+
+.transcript-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.wc { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+/* ── SCENARIO CHIPS ── */
+.scenarios-wrap { padding: 14px 18px; border-top: 1px solid var(--border); }
+.scenarios-label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 10px; }
+.scenarios { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.scenario {
+  padding: 5px 13px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink3);
+  background: var(--white);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.scenario:hover {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--blue);
+  color: white;
+  box-shadow: 0 1px 3px rgba(37,99,235,0.3);
+}
+.btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--faint2); color: var(--ink); }
+.btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-sm { padding: 5px 11px; font-size: 11px; border-radius: 6px; }
+
+/* ── OUTPUT PANELS ── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.empty-icon { font-size: 30px; opacity: 0.5; }
+.empty-text { font-size: 12px; font-weight: 500; text-align: center; line-height: 1.6; }
+
+/* Loading */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px;
+  gap: 14px;
+}
+
+.spinner {
+  width: 30px; height: 30px;
+  border: 2.5px solid var(--faint);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+/* Clinical doc */
+.doc-body { font-size: 13.5px; line-height: 1.75; color: var(--ink3); }
+
+.doc-section { margin-bottom: 18px; }
+.doc-section:last-child { margin-bottom: 0; }
+
+.doc-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--blue);
+  margin-bottom: 7px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--blue-b);
+}
+
+.doc-section-body { color: var(--ink3); }
+
+.doc-priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.kpi-list { display: flex; flex-direction: column; gap: 5px; }
+.kpi-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 13px; color: var(--ink3);
+}
+.kpi-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); margin-top: 6px; flex-shrink: 0; }
+
+/* Tech spec table */
+.spec-table { width: 100%; }
+
+.spec-row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.12s;
+}
+.spec-row:last-child { border-bottom: none; }
+.spec-row:hover { background: var(--faint2); }
+
+.spec-key {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding-top: 2px;
+  line-height: 1.4;
+}
+
+.spec-val { font-size: 13px; color: var(--ink); }
+.spec-val-title { font-weight: 600; margin-bottom: 5px; }
+
+.code-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  margin: 2px 3px 2px 0;
+}
+
+.ct-fhir { background: var(--blue-l); color: var(--blue); border: 1px solid var(--blue-b); }
+.ct-epic { background: var(--amber-l); color: var(--amber); border: 1px solid var(--amber-b); }
+.ct-api  { background: var(--green-l); color: var(--green); border: 1px solid var(--green-b); }
+.ct-type { background: var(--faint); color: var(--ink3); border: 1px solid var(--border); }
+
+/* Gap analysis */
+.gap-item {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 14px;
+  transition: background 0.12s;
+}
+.gap-item:last-child { border-bottom: none; }
+.gap-item:hover { background: var(--faint2); }
+
+.gap-sev-bar {
+  width: 4px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  align-self: stretch;
+  min-height: 50px;
+}
+.gsev-high { background: var(--red); }
+.gsev-med  { background: var(--amber); }
+.gsev-low  { background: var(--green); }
+
+.gap-content { flex: 1; }
+.gap-title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+.gap-desc { font-size: 12.5px; color: var(--ink3); line-height: 1.6; margin-bottom: 6px; }
+.gap-solution { font-size: 12px; color: var(--blue); font-weight: 500; margin-bottom: 8px; }
+
+.gap-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gap-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 4px;
+}
+
+/* FHIR code block */
+.fhir-pre {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.7;
+  background: #1a1f2e;
+  color: #c8d8e8;
+  padding: 18px;
+  overflow: auto;
+  max-height: 340px;
+  white-space: pre-wrap;
+  border-radius: 0 0 var(--r) var(--r);
+}
+
+.fk { color: #79b8ff; }
+.fs { color: #a8d9a0; }
+.fn { color: #f0c080; }
+.fb { color: #80c8ff; }
+
+/* Audit log */
+.log-row {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: background 0.12s;
+}
+.log-row:last-child { border-bottom: none; }
+.log-row:hover { background: var(--faint2); }
+
+.log-info { flex: 1; }
+.log-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+.log-meta-row { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+/* Fade in animation */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fadeup { animation: fadeUp 0.3s ease forwards; }
+
+/* ── PIPELINE BAR ── */
+.pipeline {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  box-shadow: var(--shadow);
+}
+
+.pipe-step {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: all 0.3s;
+  flex-shrink: 0;
+}
+
+.pipe-step.active {
+  background: var(--blue-l);
+  color: var(--blue);
+}
+
+.pipe-step.done {
+  background: var(--green-l);
+  color: var(--green);
+}
+
+.pipe-num {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px;
+  flex-shrink: 0;
+}
+
+.pipe-arrow { color: var(--border); font-size: 14px; flex-shrink: 0; }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--faint); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: 1fr; }
+  .hero { flex-direction: column; }
+  .hero-stats { justify-content: space-around; width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">🧠</div>
+    <div class="nav-name">Clinical<span>Bridge</span></div>
+  </div>
+  <div class="nav-right">
+    <span class="badge badge-blue">HL7 FHIR R4</span>
+    <span class="badge badge-purple">ICD-10 · SNOMED</span>
+    <div class="nav-status">
+      <div class="live-dot" id="liveDot"></div>
+      <span id="liveLabel">Ready</span>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-text">
+      <div class="hero-title">Workflow Intelligence <span>Mapper</span></div>
+      <div class="hero-sub">Record or paste a clinical workflow conversation. Get a clinical document, technical spec, EHR gap analysis, and HL7 FHIR R4 bundle — simultaneously.</div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-n" id="hs1">0</div><div class="hstat-l">Workflows</div></div>
+      <div class="hstat"><div class="hstat-n" id="hs2">0</div><div class="hstat-l">Gaps Found</div></div>
+      <div class="hstat"><div class="hstat-n" id="hs3">0</div><div class="hstat-l">FHIR Resources</div></div>
+      <div class="hstat"><div class="hstat-n" id="hs4">0</div><div class="hstat-l">Exports</div></div>
+    </div>
+  </div>
+
+  <!-- PIPELINE -->
+  <div class="pipeline">
+    <div class="pipe-step active" id="ps1"><div class="pipe-num">1</div> Voice / Text Input</div>
+    <div class="pipe-arrow">›</div>
+    <div class="pipe-step" id="ps2"><div class="pipe-num">2</div> Clinical Document</div>
+    <div class="pipe-arrow">›</div>
+    <div class="pipe-step" id="ps3"><div class="pipe-num">3</div> Technical Spec</div>
+    <div class="pipe-arrow">›</div>
+    <div class="pipe-step" id="ps4"><div class="pipe-num">4</div> Gap Analysis</div>
+    <div class="pipe-arrow">›</div>
+    <div class="pipe-step" id="ps5"><div class="pipe-num">5</div> FHIR R4 Bundle</div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="grid">
+
+    <!-- LEFT COLUMN -->
+    <div class="col">
+
+      <!-- INPUT CARD -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="card-icon ci-blue">🎙️</div>
+            Capture Clinical Conversation
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-ghost btn-sm" onclick="clearAll()">↺ Reset</button>
+          </div>
+        </div>
+
+        <div class="mic-area">
+          <button class="mic-btn" id="micBtn" onclick="toggleMic()">🎙️</button>
+          <div class="mic-meta">
+            <div class="mic-label" id="micLabel">Click to start recording</div>
+            <div class="mic-timer" id="micTimer">00:00 · 0 words</div>
+          </div>
+          <div class="waveform" id="waveform">
+            <div class="wb" style="height:6px"></div>
+            <div class="wb" style="height:12px"></div>
+            <div class="wb" style="height:20px"></div>
+            <div class="wb" style="height:8px"></div>
+            <div class="wb" style="height:24px"></div>
+            <div class="wb" style="height:6px"></div>
+            <div class="wb" style="height:17px"></div>
+            <div class="wb" style="height:10px"></div>
+            <div class="wb" style="height:22px"></div>
+            <div class="wb" style="height:7px"></div>
+            <div class="wb" style="height:15px"></div>
+            <div class="wb" style="height:4px"></div>
+            <div class="wb" style="height:19px"></div>
+            <div class="wb" style="height:9px"></div>
+          </div>
+        </div>
+
+        <div class="transcript-wrap">
+          <textarea id="transcript" class="transcript" placeholder="Or type / paste the conversation here — between a clinician and an IT analyst, or between clinical staff..."></textarea>
+          <div class="transcript-footer">
+            <span class="wc" id="wc">0 words</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost btn-sm" onclick="clearTranscript()">Clear</button>
+              <button class="btn btn-primary" id="analyzeBtn" onclick="runAnalysis()" disabled>⚡ Analyze Workflow</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="scenarios-wrap">
+          <div class="scenarios-label">Load a demo scenario</div>
+          <div class="scenarios">
+            <button class="scenario" onclick="loadScenario('med')">Medication Reconciliation</button>
+            <button class="scenario" onclick="loadScenario('discharge')">Discharge Summary</button>
+            <button class="scenario" onclick="loadScenario('icu')">ICU Handoff</button>
+            <button class="scenario" onclick="loadScenario('pharmacy')">Pharmacy Alert Fatigue</button>
+            <button class="scenario" onclick="loadScenario('orders')">CPOE Workflow</button>
+          </div>
+        </div>
+
+        <div class="scenarios-wrap" style="border-top:1px solid var(--border)">
+          <div class="scenarios-label">Claude API Key</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..."
+              style="flex:1;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:12px;font-family:var(--mono);outline:none;background:var(--faint2);color:var(--ink);transition:border-color 0.2s"
+              oninput="saveKey()" onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='var(--border)'"
+            />
+            <span id="keyStatus" style="font-size:11px;font-weight:600;white-space:nowrap"></span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:7px;line-height:1.5">
+            Get your free key at <a href="https://console.anthropic.com" target="_blank" style="color:var(--blue);font-weight:600">console.anthropic.com</a>
+            &nbsp;·&nbsp; Saved in your browser only &nbsp;·&nbsp; Never shared
+          </div>
+        </div>
+      </div>
+
+      <!-- AUDIT LOG -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="card-icon ci-purple">📋</div>
+            Session Audit Log
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="exportLog()">⬇ Export JSON</button>
+        </div>
+        <div id="auditPanel">
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <div class="empty-text">No sessions yet.<br>Analyze a conversation to begin.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="col">
+
+      <!-- CLINICAL DOC -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="card-icon ci-green">🏥</div>
+            Clinical Workflow Document
+          </div>
+          <span class="badge badge-green">For Clinical Staff</span>
+        </div>
+        <div class="card-body" id="clinicalDoc">
+          <div class="empty-state">
+            <div class="empty-icon">🏥</div>
+            <div class="empty-text">Clinical workflow document will appear here.<br>Plain language. For nurses, doctors, and staff.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TECH SPEC -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="card-icon ci-blue">⚙️</div>
+            Technical Requirements Spec
+          </div>
+          <span class="badge badge-blue">For Data Engineers</span>
+        </div>
+        <div class="card-body-np" id="techSpec">
+          <div class="empty-state" style="padding:40px">
+            <div class="empty-icon">⚙️</div>
+            <div class="empty-text">FHIR-mapped technical spec with Epic module references<br>and API endpoint patterns.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAP ANALYSIS -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="card-icon ci-red">🔍</div>
+            EHR Gap Analysis
+          </div>
+          <span class="badge badge-red">Where the System Fails</span>
+        </div>
+        <div class="card-body-np" id="gapAnalysis">
+          <div class="empty-state" style="padding:40px">
+            <div class="empty-icon">🔍</div>
+            <div class="empty-text">Gap analysis with severity ratings<br>and sprint effort estimates.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FHIR BUNDLE -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="card-icon ci-amber">📦</div>
+            HL7 FHIR R4 Bundle
+          </div>
+          <div class="card-actions">
+            <span class="badge badge-amber">FHIR R4</span>
+            <button class="btn btn-ghost btn-sm" id="copyBtn" onclick="copyFHIR()" disabled>Copy</button>
+            <button class="btn btn-ghost btn-sm" id="exportFhirBtn" onclick="exportFHIR()" disabled>⬇ Export</button>
+          </div>
+        </div>
+        <div id="fhirPanel">
+          <div class="empty-state" style="padding:40px">
+            <div class="empty-icon">📦</div>
+            <div class="empty-text">Exportable HL7 FHIR R4 bundle<br>generated after analysis.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+let recognition = null;
+let isRecording = false;
+let timerSec = 0;
+let timerInt = null;
+let waveInt = null;
+let currentResult = null;
+let auditLog = [];
+let stats = { workflows:0, gaps:0, fhir:0, exports:0 };
+
+// ─────────────────────────────────────────
+// SCENARIOS
+// ─────────────────────────────────────────
+const SCENARIOS = {
+  med: `Priya (IT Analyst): Dr. Okafor, walk me through what happens when a patient arrives from another facility.
+Dr. Okafor: The moment they arrive, I need every medication they were actually taking at home — not what our system thinks. Right now I call the other hospital, wait on hold, someone faxes a list. By the time I get it, the patient is already in a bed.
+Priya: How many medications are we typically talking about?
+Dr. Okafor: Elderly patients, easily 12 to 15. Half the time the names are different — brand names versus generics. The system does not reconcile that automatically.
+Priya: What would the ideal workflow look like?
+Dr. Okafor: I open the patient chart and see a consolidated medication list — everything from their home pharmacy, the referring facility, and what we have on file — flagged for duplicates and interactions. Before I even walk into the room.
+Priya: Does Epic handle this today?
+Dr. Okafor: Epic has medication reconciliation but requires me to manually accept or reject each entry. It does not pull from external sources automatically. And the interaction alerts do not explain why something is flagged for this specific patient. Just a red icon. I click through it because I do not have time.`,
+
+  discharge: `Sarah (Nurse): The discharge process is where everything breaks down. Dr. Martinez writes the discharge summary but it does not match what I have been documenting all week.
+Priya: Can you give me a specific example?
+Sarah: Yesterday. A patient had a medication change on day 3 — we switched from lisinopril to losartan because of a cough. That is documented in my nursing notes and in the pharmacy record. But the discharge summary still listed lisinopril. The patient went home with the wrong medication on her paperwork.
+Priya: So the discharge summary is not pulling from nursing notes?
+Sarah: It only pulls from physician notes. My notes, the pharmacy changes, the vitals trends — none of that feeds into the discharge summary automatically.
+Priya: What would fix it?
+Sarah: Auto-draft the discharge summary. Pull the diagnosis, medication changes with dates, follow-up orders. Give the doctor a draft that is already 80 percent right. Right now it is zero percent automated and 100 percent manual.`,
+
+  icu: `Dr. Patel: Handoffs are the most dangerous moment in patient care. When I leave the ICU at 7am, I spend 20 minutes with the incoming doctor. That 20 minutes is entirely verbal. Nothing is structured.
+Priya: Is there any documentation happening?
+Dr. Patel: The outgoing doctor types a brief note but it is free text with no standard format. The incoming doctor gets different quality information depending on who they receive from.
+Priya: What information is critical for each handoff?
+Dr. Patel: Four things. Current status — stable or deteriorating. Active issues and what we did about them. Pending results we are waiting for. What to watch in the next 12 hours. But right now I am reading three different places in Epic to find those four things.
+Priya: So the data exists but is not surfaced in the right format?
+Dr. Patel: Exactly. All the data is in Epic — vitals, labs, orders, notes. But it does not synthesize into a handoff-ready view. I am doing that synthesis in my head every morning after a 12-hour shift.`,
+
+  pharmacy: `James (Pharmacist): I review 200 medication orders a day. The system generates alerts for drug interactions and I must respond to each one. Last month I tracked it — 94 percent of the alerts I dismissed without changing anything.
+Priya: Why did you dismiss them?
+James: Because most are not clinically relevant for that specific patient. The system flags warfarin and aspirin every single time. For a 35-year-old post-surgical patient that is a real concern. For a 75-year-old cardiac patient who has been on both for 10 years it is noise. The alert does not know the difference.
+Priya: Does the system have the patient history to make that judgment?
+James: It has the data. It just does not use it in the alert logic. Every alert is based on the drug combination only, not the patient context. So I spend 6 hours a day clicking through clinically irrelevant alerts.
+Priya: What would a better system look like?
+James: Before the alert fires, check the patient history. Are they already on this combination? For how long? If it is a new combination for a high-risk patient — alert me. If it is a combination they have been on for 2 years — suppress it. The data to make that decision is all in Epic. Nobody built the logic.`,
+
+  orders: `Nurse Chen: Every time a doctor writes an order I get a notification. A typical shift I receive 40 to 60 order notifications. New medication, vitals check, lab draw, consult request. They all look identical in my notification panel.
+Priya: You cannot prioritize them?
+Nurse Chen: I cannot. It is a flat list. The stat medication for a crashing patient looks exactly the same as the routine vitals check for the stable patient. I have to open each one to find out what it is.
+Priya: How do you manage that currently?
+Nurse Chen: I developed my own mental system — I check rooms I know are high acuity first. But that is my knowledge, not the system. A new nurse does not have that. And even I miss things when it is busy.
+Priya: What should the system do?
+Nurse Chen: Triage the notifications. Stat orders at the top in red. Time-sensitive in amber. Routine in default. And group them by patient, not by time. If a patient has 3 new orders, show me those 3 together. This seems basic. Why does it not exist?`
+};
+
+// ─────────────────────────────────────────
+// API KEY MANAGEMENT
+// ─────────────────────────────────────────
+function saveKey() {
+  var key = document.getElementById('apiKeyInput').value.trim();
+  if (key) {
+    localStorage.setItem('cb_api_key', key);
+    document.getElementById('keyStatus').textContent = '✓ Saved';
+    document.getElementById('keyStatus').style.color = 'var(--green)';
+  } else {
+    localStorage.removeItem('cb_api_key');
+    document.getElementById('keyStatus').textContent = '';
+  }
+}
+
+function getApiKey() {
+  return document.getElementById('apiKeyInput').value.trim() ||
+         localStorage.getItem('cb_api_key') || '';
+}
+
+// ─────────────────────────────────────────
+// WORD COUNT / INPUT
+// ─────────────────────────────────────────
+function getWordCount(text) {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function onTranscriptInput() {
+  var val = document.getElementById('transcript').value;
+  var wc = getWordCount(val);
+  document.getElementById('wc').textContent = wc + ' words';
+  document.getElementById('analyzeBtn').disabled = wc < 20;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('transcript').addEventListener('input', onTranscriptInput);
+  // Load saved API key
+  var saved = localStorage.getItem('cb_api_key');
+  if (saved) {
+    document.getElementById('apiKeyInput').value = saved;
+    document.getElementById('keyStatus').textContent = '✓ Saved';
+    document.getElementById('keyStatus').style.color = 'var(--green)';
+  }
+});
+
+function loadScenario(key) {
+  if (isRecording) stopMic();
+  document.getElementById('transcript').value = SCENARIOS[key];
+  onTranscriptInput();
+  document.getElementById('micLabel').textContent = 'Scenario loaded — click Analyze Workflow';
+}
+
+function clearTranscript() {
+  document.getElementById('transcript').value = '';
+  onTranscriptInput();
+}
+
+// ─────────────────────────────────────────
+// MICROPHONE
+// ─────────────────────────────────────────
+function toggleMic() {
+  if (isRecording) {
+    stopMic();
+  } else {
+    startMic();
+  }
+}
+
+function startMic() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    document.getElementById('micLabel').textContent = '⚠ Use Chrome or Edge for microphone';
+    document.getElementById('micLabel').style.color = 'var(--amber)';
+    return;
+  }
+
+  // Request mic permission first
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+    stream.getTracks().forEach(function(t) { t.stop(); }); // release stream
+    actuallyStartMic(SR);
+  }).catch(function(err) {
+    document.getElementById('micLabel').textContent = '⚠ Microphone access denied — use scenario buttons or type below';
+    document.getElementById('micLabel').style.color = 'var(--red)';
+  });
+}
+
+function actuallyStartMic(SR) {
+  var finalText = document.getElementById('transcript').value;
+
+  recognition = new SR();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+
+  recognition.onstart = function() {
+    isRecording = true;
+    document.getElementById('micBtn').classList.add('rec');
+    document.getElementById('micLabel').textContent = '● Recording — speak clearly';
+    document.getElementById('micLabel').classList.add('active');
+    document.getElementById('micLabel').style.color = '';
+    document.getElementById('liveDot').classList.add('pulse');
+    document.getElementById('liveLabel').textContent = 'Recording';
+    startTimer();
+    startWave();
+  };
+
+  recognition.onresult = function(e) {
+    var interim = '';
+    for (var i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) {
+        finalText += e.results[i][0].transcript + ' ';
+      } else {
+        interim += e.results[i][0].transcript;
+      }
+    }
+    document.getElementById('transcript').value = finalText + interim;
+    onTranscriptInput();
+  };
+
+  recognition.onerror = function(e) {
+    console.log('Speech error:', e.error);
+    if (e.error === 'not-allowed') {
+      document.getElementById('micLabel').textContent = '⚠ Microphone blocked — allow access in browser settings';
+      document.getElementById('micLabel').style.color = 'var(--red)';
+      stopMic();
+    } else if (e.error === 'network') {
+      document.getElementById('micLabel').textContent = '⚠ Network error — check connection';
+      stopMic();
+    }
+    // ignore 'no-speech' and 'aborted' — recognition.onend will restart
+  };
+
+  recognition.onend = function() {
+    if (isRecording) {
+      try { recognition.start(); } catch(e) { /* already started */ }
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch(e) {
+    document.getElementById('micLabel').textContent = '⚠ Could not start — refresh and try again';
+    document.getElementById('micLabel').style.color = 'var(--red)';
+  }
+}
+
+function stopMic() {
+  isRecording = false;
+  if (recognition) {
+    recognition.onend = null;
+    recognition.stop();
+  }
+  document.getElementById('micBtn').classList.remove('rec');
+  document.getElementById('micLabel').textContent = 'Recording stopped — ready to analyze';
+  document.getElementById('micLabel').classList.remove('active');
+  document.getElementById('liveDot').classList.remove('pulse');
+  document.getElementById('liveLabel').textContent = 'Ready';
+  stopTimer();
+  stopWave();
+}
+
+// ─────────────────────────────────────────
+// TIMER & WAVE
+// ─────────────────────────────────────────
+function startTimer() {
+  timerSec = 0;
+  timerInt = setInterval(function() {
+    timerSec++;
+    var m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+    var s = String(timerSec % 60).padStart(2, '0');
+    var wc = getWordCount(document.getElementById('transcript').value);
+    document.getElementById('micTimer').textContent = m + ':' + s + ' · ' + wc + ' words';
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInt);
+}
+
+function startWave() {
+  var bars = document.querySelectorAll('.wb');
+  waveInt = setInterval(function() {
+    bars.forEach(function(b) {
+      b.style.height = (Math.random() * 24 + 3) + 'px';
+      b.style.opacity = (Math.random() * 0.6 + 0.3).toString();
+    });
+  }, 100);
+}
+
+function stopWave() {
+  clearInterval(waveInt);
+  var heights = [6, 12, 20, 8, 24, 6, 17, 10, 22, 7, 15, 4, 19, 9];
+  var bars = document.querySelectorAll('.wb');
+  bars.forEach(function(b, i) {
+    b.style.height = (heights[i] || 8) + 'px';
+    b.style.opacity = '0.2';
+  });
+}
+
+// ─────────────────────────────────────────
+// PIPELINE STAGES
+// ─────────────────────────────────────────
+function setStage(n) {
+  for (var i = 1; i <= 5; i++) {
+    var el = document.getElementById('ps' + i);
+    if (!el) continue;
+    if (i < n) {
+      el.className = 'pipe-step done';
+      el.querySelector('.pipe-num').textContent = '✓';
+    } else if (i === n) {
+      el.className = 'pipe-step active';
+    } else {
+      el.className = 'pipe-step';
+    }
+  }
+}
+
+// ─────────────────────────────────────────
+// LOADING STATE
+// ─────────────────────────────────────────
+function setLoading(on) {
+  var btn = document.getElementById('analyzeBtn');
+  btn.disabled = on;
+  btn.textContent = on ? '⏳ Analyzing...' : '⚡ Analyze Workflow';
+
+  if (on) {
+    var msgs = [
+      'Parsing clinical conversation...',
+      'Mapping to FHIR resources...',
+      'Identifying EHR gaps...',
+      'Building technical spec...'
+    ];
+    var loadHTML = function(msg) {
+      return '<div class="loading"><div class="spinner"></div><div class="loading-label">' + msg + '</div></div>';
+    };
+    document.getElementById('clinicalDoc').innerHTML = loadHTML(msgs[0]);
+    document.getElementById('techSpec').innerHTML = loadHTML(msgs[1]);
+    document.getElementById('gapAnalysis').innerHTML = loadHTML(msgs[2]);
+    document.getElementById('fhirPanel').innerHTML = loadHTML(msgs[3]);
+  }
+}
+
+// ─────────────────────────────────────────
+// MAIN ANALYSIS
+// ─────────────────────────────────────────
+async function runAnalysis() {
+  var transcript = document.getElementById('transcript').value.trim();
+  if (!transcript) return;
+  if (isRecording) stopMic();
+
+  var apiKey = getApiKey();
+  if (!apiKey) {
+    document.getElementById('apiKeyInput').focus();
+    document.getElementById('apiKeyInput').style.borderColor = 'var(--red)';
+    document.getElementById('keyStatus').textContent = '⚠ Enter your API key first';
+    document.getElementById('keyStatus').style.color = 'var(--red)';
+    setTimeout(function() { document.getElementById('apiKeyInput').style.borderColor = 'var(--border)'; }, 3000);
+    return;
+  }
+
+  setLoading(true);
+  setStage(2);
+
+  var prompt = 'You are a Senior Health Informatics Analyst specializing in EHR implementations and clinical workflow translation. Analyze this conversation between clinical staff and IT analysts.\n\nCONVERSATION:\n' + transcript + '\n\nGenerate a complete workflow intelligence report. Respond ONLY with valid JSON, no markdown, no backticks:\n\n{"workflow_title":"Short descriptive title","clinical_document":{"problem_statement":"1-2 sentences describing the core problem","current_state":"What currently happens step by step","desired_state":"What clinical staff actually need","impact":"Patient safety and efficiency impact if not resolved","stakeholders":["role1","role2"],"priority":"Critical|High|Medium|Low","kpis":["Measurable KPI 1","Measurable KPI 2","Measurable KPI 3"]},"technical_spec":[{"requirement":"Requirement title","description":"Technical description","fhir_resource":"FHIR R4 resource type","fhir_field":"Specific field path","data_type":"Data type","epic_module":"Epic module name","api_endpoint":"REST endpoint pattern"}],"gap_analysis":[{"gap_title":"Gap title","description":"What the current system cannot do","severity":"High|Medium|Low","current_workaround":"How staff currently cope","proposed_solution":"Technical solution","epic_gap":"Specific Epic limitation","effort":"Low|Medium|High|Very High","sprint_estimate":"Number of sprint cycles"}],"fhir_mapping":{"primary_resource":"Main FHIR resource","bundle_type":"collection","resources":[{"resourceType":"FHIR resource type","purpose":"why this resource","key_fields":["field1","field2"],"profile":"US Core profile if applicable"}],"integration_notes":"Key integration notes"},"nursing_implications":"Nursing workflow implications","pharmacy_implications":"Pharmacy implications if relevant"}';
+
+  try {
+    var res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    var data = await res.json();
+    var text = data.content.map(function(b) { return b.text || ''; }).join('');
+    var clean = text.replace(/```json|```/g, '').trim();
+    var parsed = JSON.parse(clean);
+
+    currentResult = Object.assign({}, parsed, {
+      transcript: transcript,
+      timestamp: new Date().toISOString()
+    });
+
+    renderClinical(parsed);
+    renderTech(parsed);
+    renderGaps(parsed);
+    renderFHIR(parsed);
+
+    stats.workflows++;
+    stats.gaps += (parsed.gap_analysis || []).length;
+    stats.fhir += (parsed.fhir_mapping && parsed.fhir_mapping.resources ? parsed.fhir_mapping.resources.length : 0);
+    updateStats();
+    setStage(5);
+
+    auditLog.unshift({
+      title: parsed.workflow_title || 'Untitled',
+      priority: parsed.clinical_document ? parsed.clinical_document.priority : '',
+      gaps: (parsed.gap_analysis || []).length,
+      time: new Date().toLocaleTimeString(),
+      date: new Date().toLocaleDateString()
+    });
+    renderAudit();
+
+    document.getElementById('copyBtn').disabled = false;
+    document.getElementById('exportFhirBtn').disabled = false;
+
+  } catch (err) {
+    var errHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Analysis failed.<br><span style="color:var(--red);font-family:var(--mono);font-size:11px">' + err.message + '</span><br><br>Check your API key or use a proxy server.</div></div>';
+    document.getElementById('clinicalDoc').innerHTML = errHTML;
+    document.getElementById('techSpec').innerHTML = errHTML;
+    document.getElementById('gapAnalysis').innerHTML = errHTML;
+    document.getElementById('fhirPanel').innerHTML = errHTML;
+  }
+
+  setLoading(false);
+}
+
+// ─────────────────────────────────────────
+// RENDER: CLINICAL DOC
+// ─────────────────────────────────────────
+function renderClinical(p) {
+  var cd = p.clinical_document || {};
+  var priColors = {
+    Critical: { bg: 'var(--red-l)', color: 'var(--red)', border: 'var(--red-b)' },
+    High:     { bg: 'var(--amber-l)', color: 'var(--amber)', border: 'var(--amber-b)' },
+    Medium:   { bg: 'var(--blue-l)', color: 'var(--blue)', border: 'var(--blue-b)' },
+    Low:      { bg: 'var(--green-l)', color: 'var(--green)', border: 'var(--green-b)' }
+  };
+  var pc = priColors[cd.priority] || priColors['High'];
+
+  var kpiHTML = '';
+  if (cd.kpis && cd.kpis.length) {
+    kpiHTML = '<div class="doc-section"><div class="doc-section-title">Success Metrics</div><div class="kpi-list">' +
+      cd.kpis.map(function(k) { return '<div class="kpi-item"><div class="kpi-dot"></div><span>' + k + '</span></div>'; }).join('') +
+      '</div></div>';
+  }
+
+  var stakeholderHTML = '';
+  if (cd.stakeholders && cd.stakeholders.length) {
+    stakeholderHTML = '<div class="doc-section"><div class="doc-section-title">Stakeholders</div><div style="display:flex;flex-wrap:wrap;gap:6px">' +
+      cd.stakeholders.map(function(s) { return '<span class="badge badge-blue">' + s + '</span>'; }).join('') +
+      '</div></div>';
+  }
+
+  var nursingHTML = '';
+  if (p.nursing_implications) {
+    nursingHTML = '<div class="doc-section"><div class="doc-section-title">Nursing Implications</div><div class="doc-section-body">' + p.nursing_implications + '</div></div>';
+  }
+
+  var pharmacyHTML = '';
+  if (p.pharmacy_implications && p.pharmacy_implications !== 'N/A' && p.pharmacy_implications !== 'Not applicable') {
+    pharmacyHTML = '<div class="doc-section"><div class="doc-section-title">Pharmacy Implications</div><div class="doc-section-body">' + p.pharmacy_implications + '</div></div>';
+  }
+
+  document.getElementById('clinicalDoc').innerHTML =
+    '<div class="doc-body fadeup">' +
+    '<div class="doc-priority" style="background:' + pc.bg + ';color:' + pc.color + ';border:1px solid ' + pc.border + '">' +
+    '⚡ ' + (cd.priority || 'HIGH') + ' PRIORITY — ' + (p.workflow_title || '') +
+    '</div>' +
+    '<div class="doc-section"><div class="doc-section-title">Problem Statement</div><div class="doc-section-body">' + (cd.problem_statement || '') + '</div></div>' +
+    '<div class="doc-section"><div class="doc-section-title">Current State</div><div class="doc-section-body">' + (cd.current_state || '') + '</div></div>' +
+    '<div class="doc-section"><div class="doc-section-title">Desired State</div><div class="doc-section-body">' + (cd.desired_state || '') + '</div></div>' +
+    '<div class="doc-section"><div class="doc-section-title">Clinical Impact</div><div class="doc-section-body">' + (cd.impact || '') + '</div></div>' +
+    stakeholderHTML + kpiHTML + nursingHTML + pharmacyHTML +
+    '</div>';
+}
+
+// ─────────────────────────────────────────
+// RENDER: TECH SPEC
+// ─────────────────────────────────────────
+function renderTech(p) {
+  var specs = p.technical_spec || [];
+  if (!specs.length) {
+    document.getElementById('techSpec').innerHTML = '<div class="empty-state" style="padding:40px"><div class="empty-icon">⚙️</div><div class="empty-text">No technical specifications generated.</div></div>';
+    return;
+  }
+
+  var rows = specs.map(function(s) {
+    var tags = '';
+    if (s.fhir_resource) tags += '<span class="code-tag ct-fhir">FHIR: ' + s.fhir_resource + '</span>';
+    if (s.fhir_field) tags += '<span class="code-tag ct-fhir">' + s.fhir_field + '</span>';
+    if (s.data_type) tags += '<span class="code-tag ct-type">' + s.data_type + '</span>';
+    if (s.epic_module) tags += '<span class="code-tag ct-epic">Epic: ' + s.epic_module + '</span>';
+    if (s.api_endpoint) tags += '<span class="code-tag ct-api">' + s.api_endpoint + '</span>';
+
+    return '<div class="spec-row fadeup">' +
+      '<div class="spec-key">' + (s.requirement || '') + '</div>' +
+      '<div class="spec-val">' +
+      '<div class="spec-val-title">' + (s.description || '') + '</div>' +
+      '<div style="margin-top:6px">' + tags + '</div>' +
+      '</div></div>';
+  }).join('');
+
+  document.getElementById('techSpec').innerHTML = '<div class="spec-table">' + rows + '</div>';
+}
+
+// ─────────────────────────────────────────
+// RENDER: GAP ANALYSIS
+// ─────────────────────────────────────────
+function renderGaps(p) {
+  var gaps = p.gap_analysis || [];
+  if (!gaps.length) {
+    document.getElementById('gapAnalysis').innerHTML = '<div class="empty-state" style="padding:40px"><div class="empty-icon">🔍</div><div class="empty-text">No gaps identified.</div></div>';
+    return;
+  }
+
+  var sevMap = { High: 'gsev-high', Medium: 'gsev-med', Low: 'gsev-low' };
+  var sevBadge = {
+    High:   'background:var(--red-l);color:var(--red);border:1px solid var(--red-b)',
+    Medium: 'background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-b)',
+    Low:    'background:var(--green-l);color:var(--green);border:1px solid var(--green-b)'
+  };
+  var effortBadge = {
+    'Very High': 'background:var(--red-l);color:var(--red);border:1px solid var(--red-b)',
+    'High':      'background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-b)',
+    'Medium':    'background:var(--blue-l);color:var(--blue);border:1px solid var(--blue-b)',
+    'Low':       'background:var(--green-l);color:var(--green);border:1px solid var(--green-b)'
+  };
+
+  var items = gaps.map(function(g) {
+    var sevStyle = sevBadge[g.severity] || sevBadge['Medium'];
+    var effortStyle = effortBadge[g.effort] || effortBadge['Medium'];
+    var sevBarCls = sevMap[g.severity] || 'gsev-med';
+
+    var workaroundHTML = g.current_workaround ? '<div class="gap-desc"><strong>Workaround:</strong> ' + g.current_workaround + '</div>' : '';
+    var solutionHTML = g.proposed_solution ? '<div class="gap-solution">→ ' + g.proposed_solution + '</div>' : '';
+    var epicHTML = g.epic_gap ? '<div class="gap-desc" style="font-family:var(--mono);font-size:11px;color:var(--muted)">Epic: ' + g.epic_gap + '</div>' : '';
+    var sprintHTML = g.sprint_estimate ? '<span class="gap-tag" style="background:var(--faint);color:var(--ink3);border:1px solid var(--border)">~' + g.sprint_estimate + ' sprints</span>' : '';
+
+    return '<div class="gap-item fadeup">' +
+      '<div class="gap-sev-bar ' + sevBarCls + '"></div>' +
+      '<div class="gap-content">' +
+      '<div class="gap-title">' + (g.gap_title || '') + '</div>' +
+      '<div class="gap-desc">' + (g.description || '') + '</div>' +
+      workaroundHTML + solutionHTML + epicHTML +
+      '<div class="gap-meta">' +
+      '<span class="gap-tag" style="' + sevStyle + '">' + (g.severity || '') + ' Severity</span>' +
+      '<span class="gap-tag" style="' + effortStyle + '">' + (g.effort || '') + ' Effort</span>' +
+      sprintHTML +
+      '</div></div></div>';
+  }).join('');
+
+  document.getElementById('gapAnalysis').innerHTML = items;
+}
+
+// ─────────────────────────────────────────
+// RENDER: FHIR
+// ─────────────────────────────────────────
+function renderFHIR(p) {
+  var fm = p.fhir_mapping || {};
+  if (!fm.primary_resource) {
+    document.getElementById('fhirPanel').innerHTML = '<div class="empty-state" style="padding:40px"><div class="empty-icon">📦</div><div class="empty-text">No FHIR mapping generated.</div></div>';
+    return;
+  }
+
+  var bundle = {
+    resourceType: 'Bundle',
+    id: 'cb-' + Math.random().toString(36).substr(2, 8).toUpperCase(),
+    meta: { lastUpdated: new Date().toISOString() },
+    type: fm.bundle_type || 'collection',
+    entry: (fm.resources || []).map(function(r, i) {
+      return {
+        fullUrl: r.resourceType + '/' + (i + 1),
+        resource: {
+          resourceType: r.resourceType,
+          meta: r.profile ? { profile: [r.profile] } : undefined,
+          _clinicalbridge_purpose: r.purpose,
+          _clinicalbridge_keyFields: r.key_fields
+        }
+      };
+    })
+  };
+
+  var noteHTML = fm.integration_notes
+    ? '<div style="padding:12px 18px;font-size:12px;color:var(--ink3);border-top:1px solid var(--border);background:var(--faint2)"><strong>Integration note:</strong> ' + fm.integration_notes + '</div>'
+    : '';
+
+  document.getElementById('fhirPanel').innerHTML =
+    '<div class="fhir-pre fadeup">' + syntaxHL(JSON.stringify(bundle, null, 2)) + '</div>' + noteHTML;
+}
+
+function syntaxHL(json) {
+  return json
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function(m) {
+      var cls = 'fn';
+      if (/^"/.test(m)) { cls = /:$/.test(m) ? 'fk' : 'fs'; }
+      else if (/true|false/.test(m)) { cls = 'fb'; }
+      return '<span class="' + cls + '">' + m + '</span>';
+    });
+}
+
+// ─────────────────────────────────────────
+// RENDER: AUDIT LOG
+// ─────────────────────────────────────────
+function renderAudit() {
+  if (!auditLog.length) return;
+
+  var priColors = {
+    Critical: 'badge-red',
+    High:     'badge-amber',
+    Medium:   'badge-blue',
+    Low:      'badge-green'
+  };
+
+  var rows = auditLog.slice(0, 8).map(function(e) {
+    var badgeCls = priColors[e.priority] || 'badge-blue';
+    return '<div class="log-row fadeup">' +
+      '<div class="log-info">' +
+      '<div class="log-title">' + e.title + '</div>' +
+      '<div class="log-meta-row">' + e.date + ' ' + e.time + ' · ' + e.gaps + ' gaps found</div>' +
+      '</div>' +
+      '<span class="badge ' + badgeCls + '">' + (e.priority || 'HIGH') + '</span>' +
+      '</div>';
+  }).join('');
+
+  document.getElementById('auditPanel').innerHTML = rows;
+}
+
+// ─────────────────────────────────────────
+// STATS
+// ─────────────────────────────────────────
+function updateStats() {
+  document.getElementById('hs1').textContent = stats.workflows;
+  document.getElementById('hs2').textContent = stats.gaps;
+  document.getElementById('hs3').textContent = stats.fhir;
+  document.getElementById('hs4').textContent = stats.exports;
+}
+
+// ─────────────────────────────────────────
+// EXPORT / COPY
+// ─────────────────────────────────────────
+function copyFHIR() {
+  if (!currentResult || !currentResult.fhir_mapping) return;
+  navigator.clipboard.writeText(JSON.stringify(currentResult.fhir_mapping, null, 2));
+  var btn = document.getElementById('copyBtn');
+  btn.textContent = '✓ Copied';
+  setTimeout(function() { btn.textContent = 'Copy'; }, 2000);
+}
+
+function exportFHIR() {
+  if (!currentResult) return;
+  download('clinicalbridge_fhir_' + Date.now() + '.json', JSON.stringify(currentResult.fhir_mapping, null, 2));
+  stats.exports++;
+  updateStats();
+}
+
+function exportLog() {
+  if (!auditLog.length) { alert('No sessions to export yet.'); return; }
+  download('clinicalbridge_log_' + Date.now() + '.json', JSON.stringify({ stats: stats, sessions: auditLog }, null, 2));
+}
+
+function download(name, content) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
+  a.download = name;
+  a.click();
+}
+
+// ─────────────────────────────────────────
+// CLEAR ALL
+// ─────────────────────────────────────────
+function clearAll() {
+  if (isRecording) stopMic();
+  document.getElementById('transcript').value = '';
+  onTranscriptInput();
+  currentResult = null;
+
+  document.getElementById('clinicalDoc').innerHTML = '<div class="empty-state"><div class="empty-icon">🏥</div><div class="empty-text">Clinical workflow document will appear here.</div></div>';
+  document.getElementById('techSpec').innerHTML = '<div class="empty-state" style="padding:40px"><div class="empty-icon">⚙️</div><div class="empty-text">FHIR-mapped technical spec will appear here.</div></div>';
+  document.getElementById('gapAnalysis').innerHTML = '<div class="empty-state" style="padding:40px"><div class="empty-icon">🔍</div><div class="empty-text">Gap analysis will appear here.</div></div>';
+  document.getElementById('fhirPanel').innerHTML = '<div class="empty-state" style="padding:40px"><div class="empty-icon">📦</div><div class="empty-text">FHIR R4 bundle will appear here.</div></div>';
+
+  document.getElementById('copyBtn').disabled = true;
+  document.getElementById('exportFhirBtn').disabled = true;
+  document.getElementById('micLabel').textContent = 'Click to start recording';
+  document.getElementById('micLabel').classList.remove('active');
+  document.getElementById('micTimer').textContent = '00:00 · 0 words';
+  document.getElementById('liveDot').classList.remove('pulse');
+  document.getElementById('liveLabel').textContent = 'Ready';
+  setStage(1);
+}
+</script>
+</body>
+</html>
